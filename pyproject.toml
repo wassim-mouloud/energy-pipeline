@@ -5,7 +5,7 @@ description = "Electricity consumption in Provence-Alpes-Cote d'Azur joined with
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "pandas>=2.2,<3",  # Evidently (TP6) does not support pandas 3 yet
+    "pandas>=2.2,<3",
     "pyarrow>=16",
     "requests>=2.31",
     "pandera>=0.20",

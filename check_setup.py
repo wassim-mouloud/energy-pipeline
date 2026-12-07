@@ -1,12 +1,3 @@
-"""Check that your computer is ready for the TPs.
-
-Run it from the project folder:
-    uv run python check_setup.py        (uv users)
-    python check_setup.py               (conda users, environment activated)
-
-It only uses the Python standard library, so it runs even when nothing is installed.
-"""
-
 import importlib
 import os
 import shutil
@@ -33,7 +24,6 @@ def command_output(*command):
         return ""
 
 
-# 1. Python version
 version = sys.version_info
 report(
     version >= (3, 11),
@@ -41,7 +31,6 @@ report(
     "uv: run 'uv python install 3.12' then 'uv sync'. conda: create it with python=3.12.",
 )
 
-# 2. An isolated environment (not the system Python, not conda 'base')
 in_venv = sys.prefix != sys.base_prefix
 conda_env = os.environ.get("CONDA_DEFAULT_ENV", "")
 if in_venv:
@@ -49,57 +38,79 @@ if in_venv:
 elif conda_env and conda_env != "base":
     report(True, f"Isolated environment: conda environment '{conda_env}'")
 elif conda_env == "base":
-    report(False, "You are in the conda 'base' environment",
-           "Run 'conda create -n mlops python=3.12' then 'conda activate mlops'.")  # fmt: skip
+    report(
+        False,
+        "You are in the conda 'base' environment",
+        "Run 'conda create -n mlops python=3.12' then 'conda activate mlops'.",
+    )
 else:
-    report(False, "No isolated environment detected",
-           "uv: launch this script with 'uv run python check_setup.py'. "
-           "conda: run 'conda activate mlops' first.")  # fmt: skip
+    report(
+        False,
+        "No isolated environment detected",
+        "uv: launch this script with 'uv run python check_setup.py'. "
+        "conda: run 'conda activate mlops' first.",
+    )
 
-# 3. Packages
 for name in PACKAGES:
     try:
         module = importlib.import_module(name)
         report(True, f"Package {name} {getattr(module, '__version__', '')}")
-    except Exception as error:  # ImportError, or a broken install
-        report(False, f"Package {name} cannot be imported ({type(error).__name__})",
-               "uv: run 'uv sync'. conda: run 'pip install -e . --group dev'.")  # fmt: skip
+    except Exception as error:
+        report(
+            False,
+            f"Package {name} cannot be imported ({type(error).__name__})",
+            "uv: run 'uv sync'. conda: run 'pip install -e . --group dev'.",
+        )
 
-# 4. The project itself
 try:
     importlib.import_module("energy_pipeline")
     report(True, "Project package energy_pipeline is installed")
 except Exception:
-    report(False, "Project package energy_pipeline is not installed",
-           "Run this script from the project folder. uv: 'uv sync'. "
-           "conda: 'pip install -e . --group dev'.")  # fmt: skip
+    report(
+        False,
+        "Project package energy_pipeline is not installed",
+        "Run this script from the project folder. uv: 'uv sync'. "
+        "conda: 'pip install -e . --group dev'.",
+    )
 
-# 5. Git
 if shutil.which("git"):
     report(True, command_output("git", "--version") or "git found")
     name = command_output("git", "config", "user.name")
     email = command_output("git", "config", "user.email")
-    report(bool(name), f"Git user.name: {name or 'not set'}",
-           'Run: git config --global user.name "Your Name"')  # fmt: skip
-    report(bool(email), f"Git user.email: {email or 'not set'}",
-           'Run: git config --global user.email "you@example.com"')  # fmt: skip
+    report(
+        bool(name),
+        f"Git user.name: {name or 'not set'}",
+        'Run: git config --global user.name "Your Name"',
+    )
+    report(
+        bool(email),
+        f"Git user.email: {email or 'not set'}",
+        'Run: git config --global user.email "you@example.com"',
+    )
 else:
-    report(False, "git is not installed (or not on the PATH)",
-           "Install Git (see TP0, step 3), then close and reopen the terminal.")  # fmt: skip
+    report(
+        False,
+        "git is not installed (or not on the PATH)",
+        "Install Git (see TP0, step 3), then close and reopen the terminal.",
+    )
 
-# 6. Data files
 for file_name in ["consumption_paca.csv", "weather_marseille.csv"]:
     path = os.path.join("data", "frozen", file_name)
-    report(os.path.exists(path), f"Data file {path}",
-           "Run this script from the project folder (where pyproject.toml is).")  # fmt: skip
+    report(
+        os.path.exists(path),
+        f"Data file {path}",
+        "Run this script from the project folder (where pyproject.toml is).",
+    )
 
-# 7. Internet access to GitHub
 try:
     urllib.request.urlopen("https://github.com", timeout=10)
     report(True, "github.com is reachable")
 except Exception as error:
-    report(False, f"github.com is not reachable ({type(error).__name__})",
-           "Check the wifi. On a restricted network, try a phone hotspot.")  # fmt: skip
+    report(
+        False,
+        f"github.com is not reachable ({type(error).__name__})",
+        "Check the wifi. On a restricted network, try a phone hotspot.",
+    )
 
 print()
 if all(results):
