@@ -69,6 +69,21 @@ def test_clean_weather_does_not_modify_raw_and_drops_missing_temperature():
     assert result.loc[1, "temperature_c"] == 12.5
 
 
+def test_clean_weather_drops_negative_wind():
+    raw = pd.DataFrame(
+        {
+            "time": ["2025-01-01T00:00", "2025-01-01T01:00", "2025-01-01T02:00"],
+            "temperature_2m": [10.0, 11.0, 12.0],
+            "wind_speed_10m": [5.0, -3.0, 0.0],
+            "relative_humidity_2m": [60, 70, 80],
+        }
+    )
+    result = clean_weather(raw)
+    assert len(result) == 2
+    assert (result["wind_kmh"] >= 0).all()
+    assert -3.0 not in result["wind_kmh"].tolist()
+
+
 def test_build_hourly_table_keeps_only_common_hours():
     consumption = clean_consumption(
         raw_consumption(
