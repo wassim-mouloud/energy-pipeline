@@ -20,10 +20,14 @@ energy-pipeline/
   config.toml             réglages (dossier des données, région, coordonnées)
   src/energy_pipeline/
     config.py             lecture de config.toml
+    ingest.py             récupération des données brutes (copie figée ou API)
+    validate.py           schémas de validation (pandera)
     transform.py          nettoyage et jointure des données
+    pipeline.py           la commande qui enchaîne toutes les étapes
   tests/                  tests automatiques
   notebooks/              exploration seulement, conservée comme archive
   data/frozen/            copie figée des données
+  data/processed/         tableau produit par le pipeline (non versionné)
 ```
 
 ## Installation
@@ -68,27 +72,33 @@ La variable d'environnement `DATA_DIR` remplace `paths.data_dir` quand elle est 
 DATA_DIR=/chemin/vers/mes/donnees uv run python ...
 ```
 
-## Utilisation
+## Le pipeline
 
-Ce code construit le tableau horaire à partir des données figées :
-
-```bash
-uv run python -c "
-import pandas as pd
-from energy_pipeline.config import load_config
-from energy_pipeline.transform import clean_consumption, clean_weather, build_hourly_table
-
-config = load_config()
-frozen = config.data_dir / 'frozen'
-consumption = clean_consumption(pd.read_csv(frozen / 'consumption_paca.csv', sep=';'))
-weather = clean_weather(pd.read_csv(frozen / 'weather_marseille.csv'))
-table = build_hourly_table(consumption, weather)
-print(table.shape)
-print(table.head())
-"
+```
+ingest   ->   validate    ->   transform     ->     validate   ->    save
 ```
 
-Il affiche `(18190, 9)`, puis les premières lignes du tableau.
+| Étape | Module | Rôle |
+|---|---|---|
+| ingest | `ingest.py` | lit la copie figée, ou télécharge les données depuis ODRÉ et Open-Meteo |
+| validate | `validate.py` | vérifie les données brutes avec un schéma pandera, et s'arrête si elles sont invalides |
+| transform | `transform.py` | nettoie et joint la consommation et la météo |
+| validate | `validate.py` | vérifie le tableau horaire final avant de l'écrire |
+| save | `pipeline.py` | écrit `data/processed/energy_hourly.parquet` |
+
+Une seule commande construit tout le tableau :
+
+```bash
+# à partir de la copie figée, sans internet
+uv run python -m energy_pipeline.pipeline --source frozen
+
+# à partir des API, sur les 10 derniers jours
+uv run python -m energy_pipeline.pipeline --source api --days 10
+```
+
+On peut relancer le pipeline autant de fois qu'on veut sans risque : les heures déjà présentes dans le fichier sont remplacées par leur version la plus récente, jamais dupliquées.
+
+Si la validation échoue, le pipeline affiche les problèmes trouvés, n'écrit rien et s'arrête avec le code 1.
 
 Les trois fonctions de `transform.py` :
 
@@ -127,4 +137,7 @@ Les tests vérifient notamment :
 - la conversion des nombres écrits en texte ;
 - les 24 heures du jour du changement d'heure ;
 - le nettoyage de la météo ;
-- la jointure.
+- la jointure ;
+- le pipeline complet sans internet, y compris dans un dossier avec espaces et accents ;
+- l'idempotence : deux lancements donnent le même tableau ;
+- les schémas de validation, et l'arrêt avec le code 1 quand les données sont invalides.
