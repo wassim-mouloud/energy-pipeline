@@ -36,8 +36,12 @@ def run(source: str, data_dir: Path, days: int = 10) -> Path:
         raw_weather = ingest.fetch_weather(start, today, config.latitude, config.longitude)
     else:
         raise ValueError(f"Unknown source {source!r}: use 'frozen' or 'api'")
-    logger.info("ingest: %d consumption rows, %d weather rows (source=%s)",
-                len(raw_consumption), len(raw_weather), source)  # fmt: skip
+    logger.info(
+        "ingest: %d consumption rows, %d weather rows (source=%s)",
+        len(raw_consumption),
+        len(raw_weather),
+        source,
+    )
 
     validate.validate_consumption(raw_consumption)
     logger.info("validate: raw consumption is valid")
@@ -45,8 +49,12 @@ def run(source: str, data_dir: Path, days: int = 10) -> Path:
     consumption = transform.clean_consumption(raw_consumption)
     weather = transform.clean_weather(raw_weather)
     hourly = transform.build_hourly_table(consumption, weather)
-    logger.info("transform: %d hourly rows from %s to %s",
-                len(hourly), hourly["timestamp"].min(), hourly["timestamp"].max())  # fmt: skip
+    logger.info(
+        "transform: %d hourly rows from %s to %s",
+        len(hourly),
+        hourly["timestamp"].min(),
+        hourly["timestamp"].max(),
+    )
 
     output_path = data_dir / "processed" / OUTPUT_NAME
     result = merge_with_existing(hourly, output_path)

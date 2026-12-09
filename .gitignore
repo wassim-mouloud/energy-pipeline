@@ -1,4 +1,3 @@
-# Python
 __pycache__/
 *.py[cod]
 .venv/
@@ -6,21 +5,20 @@ __pycache__/
 .ruff_cache/
 *.egg-info/
 
-# Notebooks
 .ipynb_checkpoints/
 notebooks/*.csv
 
-# Secrets
 .env
 
-# Data produced by the pipeline (the frozen copy in data/frozen/ IS committed)
 data/raw/
 data/processed/*
-# ...except the hourly table, which the scheduled workflow refreshes and commits (TP3)
 !data/processed/energy_hourly.parquet
 
-# Editors and operating systems
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
+
+mlflow.db
+mlruns/
+mlartifacts/

@@ -10,9 +10,17 @@ ODRE_DATASETS = ("eco2mix-regional-cons-def", "eco2mix-regional-tr")
 OPEN_METEO_URL = "https://archive-api.open-meteo.com/v1/archive"
 
 CONSUMPTION_COLUMNS = [
-    "date_heure", "nature", "consommation", "thermique", "nucleaire",
-    "eolien", "solaire", "hydraulique", "bioenergies", "ech_physiques",
-]  # fmt: skip
+    "date_heure",
+    "nature",
+    "consommation",
+    "thermique",
+    "nucleaire",
+    "eolien",
+    "solaire",
+    "hydraulique",
+    "bioenergies",
+    "ech_physiques",
+]
 TIMEOUT_SECONDS = 60
 
 

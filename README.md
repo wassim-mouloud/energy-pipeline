@@ -26,9 +26,13 @@ energy-pipeline/
     validate.py           schémas de validation (pandera)
     transform.py          nettoyage et jointure des données
     pipeline.py           la commande qui enchaîne toutes les étapes
+    kpis.py               indicateurs journaliers
+    features.py           variables des modèles, découpage train/test
+    train.py              entraînement et suivi des modèles avec MLflow
   tests/                  tests automatiques
   notebooks/              exploration seulement, conservée comme archive
   data/frozen/            copie figée des données
+  reports/                captures MLflow et graphiques
   data/processed/         tableau produit par le pipeline (seul energy_hourly.parquet est versionné)
   .github/workflows/      workflows GitHub Actions (tests, rafraîchissement quotidien)
 ```
@@ -124,6 +128,26 @@ Aucune de ces fonctions ne modifie le tableau qu'elle reçoit.
 | `temperature_c` | °C | température à 2 m à Marseille |
 | `wind_kmh` | km/h | vitesse du vent à 10 m à Marseille |
 | `humidity_pct` | % | humidité relative à 2 m à Marseille |
+
+## Indicateurs et modèles
+
+Trois produits sont construits à partir du tableau horaire.
+
+**Indicateurs (`kpis.py`).** `daily_summary` donne une ligne par jour local (heure de Paris) : consommation moyenne, pic et heure du pic, énergie en GWh, température moyenne et part renouvelable. Les jours de moins de 20 heures sont exclus. À partir de ce tableau : `thermosensitivity` (MW de plus par degré en dessous de 15 °C), `high_demand_threshold` (seuil d'un jour de forte demande, quantile 85 %) et `weekend_weekday_ratio` (consommation du week-end divisée par celle de la semaine).
+
+La part renouvelable est la production renouvelable de la région divisée par sa consommation. Ce n'est pas la part d'électricité renouvelable réellement consommée, car la région échange de l'électricité avec ses voisines.
+
+**Classifieur.** Il prédit si un jour sera un jour de forte demande, à partir de la météo du jour, du calendrier et de la consommation des jours précédents. Le test se fait sur la dernière année, sans mélanger les dates.
+
+**Clustering.** Il regroupe les jours selon la forme de leur courbe de consommation sur 24 heures.
+
+```bash
+uv run python -m energy_pipeline.train classify
+uv run python -m energy_pipeline.train cluster
+uv run mlflow ui --backend-store-uri sqlite:///mlflow.db
+```
+
+Chaque essai est enregistré dans MLflow (paramètres, métriques, modèle, matrice de confusion), et le meilleur modèle est ajouté au registre (`high-demand-classifier`, `daily-profile-clusters`). L'interface est sur http://127.0.0.1:5000. Les captures d'écran et les profils moyens des groupes sont dans `reports/`.
 
 ## Automation
 

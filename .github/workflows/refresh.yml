@@ -2,10 +2,9 @@ name: refresh data
 
 on:
   schedule:
-    - cron: "17 5 * * *"   # every day at 05:17 UTC (avoid minute 0: the busiest moment)
-  workflow_dispatch:        # adds a "Run workflow" button on GitHub
+    - cron: "17 5 * * *"
+  workflow_dispatch:
 
-# This workflow commits the refreshed table, so it needs the right to write to the repository.
 permissions:
   contents: write
 

@@ -1,6 +1,5 @@
 name: tests
 
-# Run on every push to any branch, and on every pull request.
 on:
   push:
   pull_request:
