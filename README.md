@@ -1,5 +1,7 @@
 # energy-pipeline
 
+![tests](https://github.com/wassim-mouloud/energy-pipeline/actions/workflows/tests.yml/badge.svg)
+
 Ce projet combine la consommation et la production d'électricité de la région Provence-Alpes-Côte d'Azur avec la météo de Marseille. Il en fait un seul tableau propre, avec une ligne par heure en UTC.
 
 ## Données
