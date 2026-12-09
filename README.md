@@ -29,7 +29,8 @@ energy-pipeline/
   tests/                  tests automatiques
   notebooks/              exploration seulement, conservée comme archive
   data/frozen/            copie figée des données
-  data/processed/         tableau produit par le pipeline (non versionné)
+  data/processed/         tableau produit par le pipeline (seul energy_hourly.parquet est versionné)
+  .github/workflows/      workflows GitHub Actions (tests, rafraîchissement quotidien)
 ```
 
 ## Installation
@@ -123,6 +124,33 @@ Aucune de ces fonctions ne modifie le tableau qu'elle reçoit.
 | `temperature_c` | °C | température à 2 m à Marseille |
 | `wind_kmh` | km/h | vitesse du vent à 10 m à Marseille |
 | `humidity_pct` | % | humidité relative à 2 m à Marseille |
+
+## Automation
+
+Deux workflows GitHub Actions tournent tout seuls. Ils sont dans `.github/workflows/`.
+
+| Workflow | Quand | Ce qu'il fait |
+|---|---|---|
+| `tests` (`tests.yml`) | à chaque push, sur toutes les branches, et à chaque pull request | installe exactement les versions de `uv.lock` (`uv sync --locked`), puis lance `ruff check`, `ruff format --check` et `pytest` |
+| `refresh data` (`refresh.yml`) | chaque jour à 05:17 UTC (06:17 à Paris en hiver, 07:17 en été), ou à la main avec le bouton **Run workflow** | lance `python -m energy_pipeline.pipeline --source api --days 10`, puis commite `data/processed/energy_hourly.parquet` au nom de `github-actions[bot]` si le tableau a changé ; sinon il affiche `No new data.` et ne commite rien |
+
+Où voir les résultats :
+
+- le badge en haut de ce README montre l'état des tests sur `main` ;
+- l'onglet **Actions** du dépôt GitHub montre chaque lancement, avec le journal de chaque étape ;
+- les commits `Refresh data AAAA-MM-JJ` de l'historique montrent les jours où de nouvelles données sont arrivées ;
+- si le pipeline échoue la nuit (validation refusée, API indisponible), le lancement est marqué en échec, rien n'est enregistré, et GitHub envoie un e-mail.
+
+Les lancements planifiés peuvent démarrer avec du retard quand GitHub est chargé. Dans un dépôt public, GitHub les désactive après 60 jours sans activité : on les réactive depuis l'onglet **Actions**.
+
+Le workflow commite sur GitHub : lancez `git pull` au début de chaque séance de travail.
+
+### Clés d'API
+
+Les deux sources de ce projet n'ont pas besoin de clé. Si une source en demande une, elle ne doit jamais être écrite dans un fichier suivi par Git :
+
+- en local, dans un fichier `.env` à la racine du projet (déjà dans `.gitignore`), par exemple `DEMO_API_KEY=...`, chargé avec `uv run --env-file .env python ...` ;
+- sur GitHub, dans **Settings > Secrets and variables > Actions**, puis transmise à l'étape du workflow avec `env: DEMO_API_KEY: ${{ secrets.DEMO_API_KEY }}`.
 
 ## Tests et qualité du code
 
