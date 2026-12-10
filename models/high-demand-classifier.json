@@ -1,0 +1,23 @@
+{
+  "name": "high-demand-classifier",
+  "version": 2,
+  "run_id": "8362edf8260943e19b27aaf35be81c9e",
+  "exported_at": "2026-12-10T12:45:35+00:00",
+  "params": {
+    "model": "gradient_boosting",
+    "n_estimators": "100",
+    "learning_rate": "0.1",
+    "random_state": "42",
+    "threshold_mw": "5225.8",
+    "train_from": "2024-11-08",
+    "train_to": "2025-12-08",
+    "test_from": "2025-12-09",
+    "test_to": "2026-12-08"
+  },
+  "metrics": {
+    "f1": 0.8989,
+    "precision": 1.0,
+    "recall": 0.8163,
+    "roc_auc": 0.9966
+  }
+}

@@ -29,6 +29,10 @@ energy-pipeline/
     kpis.py               indicateurs journaliers
     features.py           variables des modèles, découpage train/test
     train.py              entraînement et suivi des modèles avec MLflow
+    export_models.py      export des modèles MLflow vers models/
+    monitoring.py         fraîcheur, complétude et dérive des données
+  app/streamlit_app.py    application web
+  models/                 modèles exportés et leurs fiches (JSON)
   tests/                  tests automatiques
   notebooks/              exploration seulement, conservée comme archive
   data/frozen/            copie figée des données
@@ -148,6 +152,33 @@ uv run mlflow ui --backend-store-uri sqlite:///mlflow.db
 ```
 
 Chaque essai est enregistré dans MLflow (paramètres, métriques, modèle, matrice de confusion), et le meilleur modèle est ajouté au registre (`high-demand-classifier`, `daily-profile-clusters`). L'interface est sur http://127.0.0.1:5000. Les captures d'écran et les profils moyens des groupes sont dans `reports/`.
+
+## Application
+
+Une application web Streamlit présente les résultats du projet. Elle tourne en local, dans le navigateur :
+
+```bash
+uv run streamlit run app/streamlit_app.py
+```
+
+Avec conda : `streamlit run app/streamlit_app.py`. La page s'ouvre sur http://localhost:8501 ; `Ctrl+C` dans le terminal l'arrête.
+
+Un bandeau en haut indique la date des dernières données. Il devient rouge si elles ont plus de 72 heures (rafraîchissement quotidien en panne). Quatre onglets :
+
+| Onglet | Contenu |
+|---|---|
+| Indicators | pic, énergie, thermosensibilité, part renouvelable, rapport week-end / semaine, et deux graphiques |
+| High-demand day | probabilité qu'un jour soit de forte demande, décision avec un seuil réglable, prédictions en lot à partir d'un CSV |
+| Types of day | profil moyen de chaque type de journée (hiver, été) et mois où il apparaît |
+| Monitoring | fraîcheur, heures manquantes et dérive des données |
+
+L'application lit uniquement des fichiers du dépôt : le tableau `data/processed/energy_hourly.parquet` et les modèles de `models/`. Ces modèles sont exportés depuis MLflow avec leur fiche (version, dates d'entraînement et de test, seuil, scores) :
+
+```bash
+uv run python -m energy_pipeline.export_models
+```
+
+Relancez cette commande, puis commitez `models/`, chaque fois qu'un nouveau modèle est enregistré dans MLflow.
 
 ## Automation
 
